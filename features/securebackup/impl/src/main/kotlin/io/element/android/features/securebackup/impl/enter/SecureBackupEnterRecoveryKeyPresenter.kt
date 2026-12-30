@@ -8,6 +8,8 @@
 
 package io.element.android.features.securebackup.impl.enter
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
@@ -23,6 +25,7 @@ import io.element.android.features.securebackup.impl.passwordmanager.RecoveryKey
 import io.element.android.features.securebackup.impl.passwordmanager.toPasswordManagerError
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyUserStory
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyViewState
+import io.element.android.features.securebackup.impl.tools.RecoveryKeyInputTransformation
 import io.element.android.features.securebackup.impl.tools.RecoveryKeyTools
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.Presenter
@@ -44,9 +47,9 @@ class SecureBackupEnterRecoveryKeyPresenter(
         var displayRecoveryKeyFieldContents by rememberSaveable {
             mutableStateOf(false)
         }
-        var recoveryKey by rememberSaveable {
-            mutableStateOf("")
-        }
+        // Note: not using rememberTextFieldState() to avoid saving the recovery key in the saved instance state
+        val recoveryKey = remember { TextFieldState() }
+        val recoveryKeyInputTransformation = remember { RecoveryKeyInputTransformation(recoveryKeyTools) }
         val submitAction: MutableState<AsyncAction<Unit>> = remember {
             mutableStateOf(AsyncAction.Uninitialized)
         }
@@ -56,8 +59,9 @@ class SecureBackupEnterRecoveryKeyPresenter(
         fun fillFromPasswordManager() = coroutineScope.launch {
             passwordManagerClient.fetchRecoveryKey().fold(
                 onSuccess = { key ->
-                    recoveryKey = key.withoutSpacesIfValid()
-                    recover(key, submitAction)
+                    val filledKey = key.withoutSpacesIfValid()
+                    recoveryKey.setTextAndPlaceCursorAtEnd(filledKey)
+                    recover(filledKey, submitAction)
                 },
                 onFailure = { passwordManagerError = it.toPasswordManagerError() }
             )
@@ -69,18 +73,9 @@ class SecureBackupEnterRecoveryKeyPresenter(
                     submitAction.value = AsyncAction.Uninitialized
                     passwordManagerError = null
                 }
-                is SecureBackupEnterRecoveryKeyEvent.OnRecoveryKeyChange -> {
-                    val previousRecoveryKey = recoveryKey
-                    recoveryKey = if (previousRecoveryKey.isEmpty()) {
-                        event.recoveryKey.withoutSpacesIfValid()
-                    } else {
-                        // Keep the recovery key as entered by the user. May contains spaces.
-                        event.recoveryKey
-                    }
-                }
                 SecureBackupEnterRecoveryKeyEvent.Submit -> {
                     // No need to remove the spaces, the SDK will do it.
-                    coroutineScope.submitRecoveryKey(recoveryKey, submitAction)
+                    coroutineScope.submitRecoveryKey(recoveryKey.text.toString(), submitAction)
                 }
                 SecureBackupEnterRecoveryKeyEvent.FillFromPasswordManager -> {
                     fillFromPasswordManager()
@@ -91,14 +86,17 @@ class SecureBackupEnterRecoveryKeyPresenter(
             }
         }
 
+        val recoveryKeyText = recoveryKey.text.toString()
         return SecureBackupEnterRecoveryKeyState(
+            recoveryKey = recoveryKey,
+            recoveryKeyInputTransformation = recoveryKeyInputTransformation,
             recoveryKeyViewState = RecoveryKeyViewState(
                 recoveryKeyUserStory = RecoveryKeyUserStory.Enter,
-                formattedRecoveryKey = recoveryKey,
+                formattedRecoveryKey = recoveryKeyText,
                 displayTextFieldContents = displayRecoveryKeyFieldContents,
                 inProgress = submitAction.value.isLoading(),
             ),
-            isSubmitEnabled = recoveryKey.isNotEmpty() && submitAction.value.isUninitialized(),
+            isSubmitEnabled = recoveryKeyText.isNotEmpty() && submitAction.value.isUninitialized(),
             submitAction = submitAction.value,
             canFillFromPasswordManager = isPasswordManagerEnabled,
             passwordManagerError = passwordManagerError,
@@ -106,7 +104,7 @@ class SecureBackupEnterRecoveryKeyPresenter(
         )
     }
 
-    // A whole recovery key has been entered, remove the spaces for a better rendering.
+    // Like RecoveryKeyInputTransformation does for a pasted key, which doesn't apply to text set by the presenter.
     private fun String.withoutSpacesIfValid(): String {
         return if (recoveryKeyTools.isRecoveryKeyFormatValid(this)) replace("\\s+".toRegex(), "") else this
     }

@@ -570,7 +570,7 @@ class MessagesViewTest : RobolectricTest() {
     fun `clicking on retry in the send failure dialog emits the expected Events`() = runAndroidComposeUiTest {
         val messagesEventsRecorder = EventsRecorder<MessagesEvent>()
         val timelineEventsRecorder = EventsRecorder<TimelineEvent>()
-        val timelineItem = aTimelineItemEvent(sendState = LocalEventSendState.Failed.Unknown("Error"))
+        val timelineItem = aTimelineItemEvent(sendState = LocalEventSendState.Failed.Unknown("Error", isRecoverable = false))
         setMessagesView(
             state = aMessagesState(
                 timelineState = aTimelineState(
@@ -595,7 +595,7 @@ class MessagesViewTest : RobolectricTest() {
     fun `clicking on remove message in the send failure dialog emits the expected Events`() = runAndroidComposeUiTest {
         val messagesEventsRecorder = EventsRecorder<MessagesEvent>()
         val timelineEventsRecorder = EventsRecorder<TimelineEvent>()
-        val timelineItem = aTimelineItemEvent(sendState = LocalEventSendState.Failed.Unknown("Error"))
+        val timelineItem = aTimelineItemEvent(sendState = LocalEventSendState.Failed.Unknown("Error", isRecoverable = false))
         setMessagesView(
             state = aMessagesState(
                 timelineState = aTimelineState(
@@ -620,7 +620,7 @@ class MessagesViewTest : RobolectricTest() {
     fun `cancelling the send failure dialog emits the expected Event`() = runAndroidComposeUiTest {
         val messagesEventsRecorder = EventsRecorder<MessagesEvent>(expectEvents = false)
         val timelineEventsRecorder = EventsRecorder<TimelineEvent>()
-        val timelineItem = aTimelineItemEvent(sendState = LocalEventSendState.Failed.Unknown("Error"))
+        val timelineItem = aTimelineItemEvent(sendState = LocalEventSendState.Failed.Unknown("Error", isRecoverable = false))
         setMessagesView(
             state = aMessagesState(
                 timelineState = aTimelineState(
@@ -698,7 +698,10 @@ class MessagesViewTest : RobolectricTest() {
         // Clear initial 'LoadMore' event emitted when setting the state
         eventsRecorder.clear()
 
-        onNodeWithText("This is a pinned message").performClick()
+        onNodeWithText(
+            text = "This is a pinned message",
+            useUnmergedTree = true,
+        ).performClick()
         eventsRecorder.assertSingle(TimelineEvent.FocusOnEvent(AN_EVENT_ID, debounce = FOCUS_ON_PINNED_EVENT_DEBOUNCE_DURATION_IN_MILLIS.milliseconds))
     }
 

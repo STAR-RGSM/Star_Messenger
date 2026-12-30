@@ -6,8 +6,6 @@
 # Default rules: https://github.com/detekt/detekt/blob/main/detekt-core/src/main/resources/default-detekt-config.yml
 
 style:
-  AlsoCouldBeApply:
-    active: true
   BracesOnWhenStatements:
     active: false
   CascadingCallWrapping:
@@ -19,9 +17,8 @@ style:
     active: true
   EqualsOnSignatureLine:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   ExplicitCollectionElementAccessMethod:
-    active: false
+    active: true
   ExplicitItLambdaParameter:
     active: true
   MaxLineLength:
@@ -31,14 +28,12 @@ style:
     active: false
   ReturnCount:
     active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   AbstractClassCanBeConcreteClass:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   AbstractClassCanBeInterface:
-    active: false
+    active: true
   FunctionOnlyReturningConstant:
-    active: false
+    active: true
   UnusedPrivateFunction:
     active: true
   DestructuringDeclarationWithTooManyEntries:
@@ -48,20 +43,15 @@ style:
     active: true
   UnnecessaryInnerClass:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  UnnecessaryLet:
-    active: false
   UnnecessaryParentheses:
     active: true
     allowForUnclearPrecedence: false
   RangeUntilInsteadOfRangeTo:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   UnusedImport:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   UnusedPrivateProperty:
-    active: false
+    active: true
   ThrowsCount:
     active: false
   LoopWithTooManyJumpStatements:
@@ -70,79 +60,66 @@ style:
     active: false
   ProtectedMemberInFinalClass:
     active: true
-  UseCheckOrError:
-    active: true
   OptionalUnit:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   RedundantExplicitType:
-    active: false
+    active: true
   TrailingWhitespace:
     active: true
-  TrimMultilineRawString:
-    active: true
-    trimmingMethods:
-      - 'trimIndent'
-      - 'trimMargin'
   UnderscoresInNumericLiterals:
     active: true
     acceptableLength: 4
     allowNonStandardGrouping: false
   UnnecessaryBackticks:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   UnnecessaryBracesAroundTrailingLambda:
-    active: false
+    active: true
   UseDataClass:
     active: true
     allowVars: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  UseEmptyCounterpart:
-    active: false
-  UseIfEmptyOrIfBlank:
-    active: true
-  UseLet:
-    active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  UseSumOfInsteadOfFlatMapSize:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   UnusedVariable:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   VarCouldBeVal:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  UnnecessaryApply:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  UseOrEmpty:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   ObjectLiteralToLambda:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   ForbiddenVoid:
+    active: true
+  AvoidDollarLiteralInterpolation:
+    active: true
+  CollapseAnnotationUseSiteTargets:
+    active: true
+  UnnecessaryCompanionObjectAccess:
+    active: true
+  UnnecessaryChainedSafeCall:
+    active: true
+  # Disabled: we often declare small related types in the same file, e.g. a State and its sealed sub-states (300+ files).
+  OneTopLevelClassOrObjectPerFile:
     active: false
+  StringShouldBeRawString:
+    active: true
+    # Do not count line breaks and tabs: short strings containing them are not more readable as multiline raw strings.
+    ignoredCharacters: [ '\n', '\t' ]
 
 coroutines:
   GlobalCoroutineUsage:
-    # Keep false for now.
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   SuspendFunSwallowedCancellation:
-    active: false
+    active: true
   SuspendFunWithCoroutineScopeReceiver:
     active: true
     excludes: [ '**/test/**', '**/androidTest/**' ]
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   RedundantSuspendModifier:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   SuspendFunWithFlowReturnType:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   InjectDispatcher:
+    active: true
+    # Tests can use the dispatchers directly
+    excludes: [ '**/test/**', '**/androidTest/**' ]
+  # Disabled: stack trace recovery is only done in debug mode, and implementing the experimental `CopyableThrowable` on
+  # all our exceptions with properties is not worth it.
+  MissingStackTraceRecoverable:
     active: false
 
 empty-blocks:
@@ -152,23 +129,17 @@ empty-blocks:
     active: true
 
 potential-bugs:
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   ImplicitDefaultLocale:
-    active: false
+    active: true
   # Disabled: it reports generic casts like `node as N`.
   CastNullableToNonNullableType:
     active: false
   CastToNullableType:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   Deprecation:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  DontDowncastCollectionTypes:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   ElseCaseInsteadOfExhaustiveWhen:
-    active: false
+    active: true
   ExitOutsideMain:
     active: true
   # Disabled: we use expression bodies returning Unit a lot, e.g. `fun FooPreview() = ElementPreview { ... }`.
@@ -178,10 +149,9 @@ potential-bugs:
   MissingPackageDeclaration:
     active: true
     excludes: [ '**/*.kts' ]
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   NullCheckOnMutableProperty:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
+  # Disabled: most of the reported strings are logs, test and error messages, where printing "null" is the expected behaviour.
   NullableToStringCall:
     active: false
   # Disabled: mostly false positives, e.g. a property used in a function body before its declaration.
@@ -191,30 +161,60 @@ potential-bugs:
     active: true
   UnnecessaryNotNullCheck:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   UnreachableCode:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   IgnoredReturnValue:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  MapGetWithNotNullAssertionOperator:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  DoubleMutabilityForCollection:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   UnnecessaryNotNullOperator:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   UnsafeCallOnNullableType:
+    active: true
+  EqualsWithHashCodeUseSameFields:
+    active: true
+  IgnoredJavaDefaultMethod:
+    active: true
+
+standard-library:
+  AlsoCouldBeApply:
+    active: true
+  ArrayPrimitive:
+    active: true
+  # Disabled: not useful for the small collections we use.
+  CouldBeSequence:
     active: false
+  DontDowncastCollectionTypes:
+    active: true
+  DoubleMutabilityForCollection:
+    active: true
+  MapGetWithNotNullAssertionOperator:
+    active: true
+  TrimMultilineRawString:
+    active: true
+    trimmingMethods:
+      - 'trimIndent'
+      - 'trimMargin'
+  UnnecessaryApply:
+    active: true
+  UnnecessaryLet:
+    active: true
+  UseCheckOrError:
+    active: true
+  UseEmptyCounterpart:
+    active: true
+  UseIfEmptyOrIfBlank:
+    active: true
+  UseLet:
+    active: true
+  UseOrEmpty:
+    active: true
+  UseSumOfInsteadOfFlatMapSize:
+    active: true
 
 exceptions:
   TooGenericExceptionCaught:
     active: false
   SwallowedException:
-    active: false
+    active: true
   ThrowingExceptionsWithoutMessageOrCause:
     active: true
   TooGenericExceptionThrown:
@@ -258,21 +258,16 @@ naming:
     active: false
   VariableMaxLength:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   NoNameShadowing:
-    active: false
+    active: true
 
 performance:
   SpreadOperator:
     active: false
-  # Disabled: not useful for the small collections we use.
-  CouldBeSequence:
-    active: false
   UnnecessaryPartOfBinaryExpression:
     active: true
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
-  ArrayPrimitive:
-    active: false
+  UnnecessarySubjectlessWhen:
+    active: true
 
 # Note: all rules for `comments` are disabled by default, but I put them here to be aware of their existence
 comments:
@@ -313,6 +308,7 @@ Compose:
       - LocalAnalyticsService
       - LocalBuildMeta
       - LocalUiTestMode
+      - LocalIsTalkbackActive
       - LocalSdkIntVersionProvider
       - LocalTimelineEventRendererConfig
       - LocalMentionDisplayNames
@@ -355,21 +351,16 @@ Compose:
   # Disabled: its suggestion (`SideEffect`) does not take keys and runs on every recomposition.
   UnnecessaryLaunchedEffect:
     active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
   MissingReadOnlyComposable:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   UnnecessaryComposable:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   MissingNonRestartableComposable:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   VarsWithoutStateBacking:
-    active: false
-  # TODO Temporarily disabled since it requires type resolution, it will be enabled again in a follow-up PR (see #8137).
+    active: true
   ModifierShouldBeForwardedToEveryBranch:
-    active: false
+    active: true
 
 # Custom rules from :tests:detekt-rules. Since detekt 2, a rule only runs if it is listed in the configuration.
 ElementXRules:

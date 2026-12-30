@@ -58,6 +58,7 @@ private fun StateEventContent.toContent(senderId: UserId): NotificationContent.S
         StateEventContent.RoomJoinRules -> NotificationContent.StateEvent.RoomJoinRules
         is StateEventContent.RoomMemberContent -> {
             NotificationContent.StateEvent.RoomMemberContent(
+                senderId = senderId,
                 userId = UserId(userId),
                 membershipState = RoomMemberMapper.mapMembership(membershipState),
             )
@@ -121,5 +122,6 @@ private fun SdkRtcNotificationType.map(): RtcNotificationType = when (this) {
 
 private fun SdkRtcCallIntent?.map(): CallIntent = when (this) {
     SdkRtcCallIntent.AUDIO -> CallIntent.AUDIO
-    else -> CallIntent.VIDEO
+    null,
+    SdkRtcCallIntent.VIDEO -> CallIntent.VIDEO
 }
