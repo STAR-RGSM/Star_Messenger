@@ -7,6 +7,7 @@
 
 package io.element.android.features.securebackup.impl.check
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.moleculeFlow
 import app.cash.turbine.test
@@ -16,7 +17,6 @@ import io.element.android.features.securebackup.impl.passwordmanager.PasswordMan
 import io.element.android.features.securebackup.impl.passwordmanager.RecoveryKeyPasswordManager
 import io.element.android.features.securebackup.impl.passwordmanager.RecoveryKeyPasswordManagerException
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyUserStory
-import io.element.android.features.securebackup.impl.setup.views.aFormattedRecoveryKey
 import io.element.android.features.securebackup.impl.tools.RecoveryKeyTools
 import io.element.android.libraries.matrix.api.encryption.EncryptionService
 import io.element.android.libraries.matrix.test.AN_EXCEPTION
@@ -39,6 +39,7 @@ class SecureBackupCheckKeyPresenterTest {
         }.test {
             val initialState = awaitItem()
             assertThat(initialState.recoveryKeyViewState.recoveryKeyUserStory).isEqualTo(RecoveryKeyUserStory.Enter)
+            assertThat(initialState.recoveryKey.text.toString()).isEmpty()
             assertThat(initialState.recoveryKeyViewState.formattedRecoveryKey).isEmpty()
             assertThat(initialState.recoveryKeyViewState.displayTextFieldContents).isFalse()
             assertThat(initialState.recoveryKeyViewState.inProgress).isFalse()
@@ -54,8 +55,9 @@ class SecureBackupCheckKeyPresenterTest {
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
         }.test {
-            awaitItem().eventSink(SecureBackupCheckKeyEvent.OnRecoveryKeyChange("1234"))
+            awaitItem().recoveryKey.setTextAndPlaceCursorAtEnd("1234")
             val state = awaitItem()
+            assertThat(state.recoveryKey.text.toString()).isEqualTo("1234")
             assertThat(state.recoveryKeyViewState.formattedRecoveryKey).isEqualTo("1234")
             assertThat(state.isSubmitEnabled).isTrue()
         }
@@ -67,11 +69,12 @@ class SecureBackupCheckKeyPresenterTest {
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
         }.test {
-            awaitItem().eventSink(SecureBackupCheckKeyEvent.OnRecoveryKeyChange(A_FORMATTED_RECOVERY_KEY))
-            val pastedState = awaitItem()
+            awaitItem().enterRecoveryKey(A_FORMATTED_RECOVERY_KEY)
+            val pastedState = awaitLastSequentialItem()
+            assertThat(pastedState.recoveryKey.text.toString()).isEqualTo(A_FORMATTED_RECOVERY_KEY.replace(" ", ""))
             assertThat(pastedState.recoveryKeyViewState.formattedRecoveryKey).isEqualTo(A_FORMATTED_RECOVERY_KEY.replace(" ", ""))
-            pastedState.eventSink(SecureBackupCheckKeyEvent.OnRecoveryKeyChange("1234 5678"))
-            assertThat(awaitItem().recoveryKeyViewState.formattedRecoveryKey).isEqualTo("1234 5678")
+            pastedState.enterRecoveryKey("1234 5678")
+            assertThat(awaitLastSequentialItem().recoveryKey.text.toString()).isEqualTo("1234 5678")
         }
     }
 
@@ -92,7 +95,7 @@ class SecureBackupCheckKeyPresenterTest {
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
         }.test {
-            awaitItem().eventSink(SecureBackupCheckKeyEvent.OnRecoveryKeyChange("1234"))
+            awaitItem().recoveryKey.setTextAndPlaceCursorAtEnd("1234")
             awaitItem().eventSink(SecureBackupCheckKeyEvent.Submit)
             val loadingState = awaitItem()
             assertThat(loadingState.recoveryKeyViewState.inProgress).isTrue()
@@ -110,22 +113,18 @@ class SecureBackupCheckKeyPresenterTest {
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
         }.test {
-            awaitItem().eventSink(SecureBackupCheckKeyEvent.OnRecoveryKeyChange("1234"))
+            awaitItem().recoveryKey.setTextAndPlaceCursorAtEnd("1234")
             awaitItem().eventSink(SecureBackupCheckKeyEvent.Submit)
             assertThat(awaitItem().recoveryKeyViewState.inProgress).isTrue()
             val incorrectState = awaitItem()
             assertThat(incorrectState.isKeyIncorrect).isTrue()
             assertThat(incorrectState.isCompleted).isFalse()
             assertThat(incorrectState.isSubmitEnabled).isFalse()
-            incorrectState.eventSink(SecureBackupCheckKeyEvent.OnRecoveryKeyChange("12345"))
+            incorrectState.recoveryKey.setTextAndPlaceCursorAtEnd("12345")
             val retryState = awaitLastSequentialItem()
             assertThat(retryState.isKeyIncorrect).isFalse()
             assertThat(retryState.isSubmitEnabled).isTrue()
         }
-    }
-
-    private companion object {
-        const val A_FORMATTED_RECOVERY_KEY = "EsTM njec uHYA yHmh dQdW Nj4o bNRU 9jMN XGMc KUNM UFr5 R8GY"
     }
 
     @Test
@@ -141,7 +140,7 @@ class SecureBackupCheckKeyPresenterTest {
     @Test
     fun `present - fill from password manager checks the key straight away`() = runTest {
         val presenter = createPresenter(
-            passwordManager = FakeRecoveryKeyPasswordManager(fetchRecoveryKeyResult = { Result.success(aFormattedRecoveryKey()) }),
+            passwordManager = FakeRecoveryKeyPasswordManager(fetchRecoveryKeyResult = { Result.success(A_FORMATTED_RECOVERY_KEY) }),
         )
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
@@ -150,7 +149,7 @@ class SecureBackupCheckKeyPresenterTest {
             assertThat(initialState.canFillFromPasswordManager).isTrue()
             initialState.eventSink(SecureBackupCheckKeyEvent.FillFromPasswordManager)
             val filledState = awaitItem()
-            assertThat(filledState.recoveryKeyViewState.formattedRecoveryKey).isEqualTo(aFormattedRecoveryKey().replace(" ", ""))
+            assertThat(filledState.recoveryKeyViewState.formattedRecoveryKey).isEqualTo(A_FORMATTED_RECOVERY_KEY.replace(" ", ""))
             assertThat(filledState.recoveryKeyViewState.inProgress).isTrue()
             assertThat(awaitItem().isCompleted).isTrue()
         }
@@ -200,6 +199,20 @@ class SecureBackupCheckKeyPresenterTest {
         }.test {
             awaitItem().eventSink(SecureBackupCheckKeyEvent.FillFromPasswordManager)
             expectNoEvents()
+        }
+    }
+
+    private companion object {
+        const val A_FORMATTED_RECOVERY_KEY = "EsTM njec uHYA yHmh dQdW Nj4o bNRU 9jMN XGMc KUNM UFr5 R8GY"
+    }
+
+    /**
+     * Replaces the text of the recovery key field the way the text field does it, i.e. applying the input transformation.
+     */
+    private fun SecureBackupCheckKeyState.enterRecoveryKey(text: String) {
+        recoveryKey.edit {
+            replace(0, length, text)
+            with(recoveryKeyInputTransformation) { transformInput() }
         }
     }
 

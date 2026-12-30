@@ -74,8 +74,9 @@ import io.element.android.libraries.matrix.ui.media.contentvalidation.EventConte
 import io.element.android.libraries.matrix.ui.media.contentvalidation.LocalEventContentValidationState
 import io.element.android.libraries.matrix.ui.model.getBestName
 import io.element.android.libraries.mediaplayer.api.MediaPlayer
+import io.element.android.libraries.ui.utils.a11y.LocalIsTalkbackActive
 import io.element.android.libraries.ui.utils.a11y.hasExternalKeyboard
-import io.element.android.libraries.ui.utils.a11y.isTalkbackActive
+import io.element.android.libraries.ui.utils.a11y.rememberIsTalkbackActive
 import io.element.android.services.analytics.api.AnalyticsLongRunningTransaction.LoadMessagesUi
 import io.element.android.services.analytics.api.AnalyticsService
 import io.element.android.services.analytics.api.finishLongRunningTransaction
@@ -270,8 +271,10 @@ class MessagesNode(
     override fun View(modifier: Modifier) {
         val activity = requireNotNull(LocalActivity.current)
         val isDark = ElementTheme.isLightTheme.not()
-        val canUseOverlay = !isTalkbackActive() && !hasExternalKeyboard()
+        val isTalkbackActive = rememberIsTalkbackActive()
+        val canUseOverlay = !isTalkbackActive && !hasExternalKeyboard()
         CompositionLocalProvider(
+            LocalIsTalkbackActive provides isTalkbackActive,
             LocalTimelineItemPresenterFactories provides timelineItemPresenterFactories,
             LocalEventContentValidationState provides eventContentValidationCache,
         ) {
@@ -284,7 +287,12 @@ class MessagesNode(
             OnLifecycleEvent { _, event ->
                 when (event) {
                     Lifecycle.Event.ON_PAUSE -> state.composerState.eventSink(MessageComposerEvent.SaveDraft)
-                    else -> Unit
+                    Lifecycle.Event.ON_CREATE,
+                    Lifecycle.Event.ON_START,
+                    Lifecycle.Event.ON_RESUME,
+                    Lifecycle.Event.ON_STOP,
+                    Lifecycle.Event.ON_DESTROY,
+                    Lifecycle.Event.ON_ANY -> Unit
                 }
             }
             MessagesView(
@@ -350,7 +358,9 @@ class MessagesNode(
                 onSelectAction = { action, target ->
                     when (action) {
                         is ModerationAction.DisplayProfile -> callback.navigateToRoomMemberDetails(target.userId)
-                        else -> state.roomMemberModerationState.eventSink(RoomMemberModerationEvent.ProcessAction(action, target))
+                        ModerationAction.KickUser,
+                        ModerationAction.BanUser,
+                        ModerationAction.UnbanUser -> state.roomMemberModerationState.eventSink(RoomMemberModerationEvent.ProcessAction(action, target))
                     }
                 },
                 onAvatarClick = { user ->
@@ -365,8 +375,9 @@ class MessagesNode(
                 mutableStateOf(inputs.focusedEventId)
             }
             LaunchedEffect(focusedEventId) {
-                if (focusedEventId != null) {
-                    state.timelineState.eventSink(TimelineEvent.FocusOnEvent(focusedEventId!!))
+                val eventId = focusedEventId
+                if (eventId != null) {
+                    state.timelineState.eventSink(TimelineEvent.FocusOnEvent(eventId))
                     focusedEventId = null
                 }
             }

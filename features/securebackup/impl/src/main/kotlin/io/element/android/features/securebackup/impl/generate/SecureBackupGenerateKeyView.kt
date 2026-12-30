@@ -97,7 +97,9 @@ fun SecureBackupGenerateKeyView(
             ),
             onSubmit = { state.eventSink(SecureBackupGenerateKeyEvent.DismissError) },
         )
-        else -> Unit
+        AsyncAction.Uninitialized,
+        is AsyncAction.Confirming,
+        is AsyncAction.Success -> Unit
     }
 
     if (state.showPasswordManagerError) {
@@ -139,7 +141,7 @@ private fun Content(state: SecureBackupGenerateKeyState) {
                 inProgress = false,
             ),
             onClick = { state.eventSink(SecureBackupGenerateKeyEvent.CopyRecoveryKey) },
-            onChange = null,
+            recoveryKey = null,
             onSubmit = null,
             toggleRecoveryKeyVisibility = {},
             footerText = stringResource(id = R.string.screen_recovery_key_setup_generate_key_description),

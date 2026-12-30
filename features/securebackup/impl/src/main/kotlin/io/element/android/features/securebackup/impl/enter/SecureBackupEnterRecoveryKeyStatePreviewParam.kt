@@ -8,11 +8,14 @@
 
 package io.element.android.features.securebackup.impl.enter
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.element.android.features.securebackup.impl.passwordmanager.PasswordManagerError
+import io.element.android.features.securebackup.impl.setup.views.A_FORMATTED_RECOVERY_KEY
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyUserStory
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyViewState
-import io.element.android.features.securebackup.impl.setup.views.aFormattedRecoveryKey
+import io.element.android.features.securebackup.impl.tools.RecoveryKeyInputTransformation
+import io.element.android.features.securebackup.impl.tools.RecoveryKeyTools
 import io.element.android.libraries.architecture.AsyncAction
 
 open class SecureBackupEnterRecoveryKeyStatePreviewParam : PreviewParameterProvider<SecureBackupEnterRecoveryKeyState> {
@@ -31,7 +34,7 @@ open class SecureBackupEnterRecoveryKeyStatePreviewParam : PreviewParameterProvi
 }
 
 fun aSecureBackupEnterRecoveryKeyState(
-    recoveryKey: String = aFormattedRecoveryKey(),
+    recoveryKey: String = A_FORMATTED_RECOVERY_KEY,
     isSubmitEnabled: Boolean = recoveryKey.isNotEmpty(),
     displayTextFieldContents: Boolean = true,
     submitAction: AsyncAction<Unit> = AsyncAction.Uninitialized,
@@ -39,6 +42,8 @@ fun aSecureBackupEnterRecoveryKeyState(
     passwordManagerError: PasswordManagerError? = null,
     eventSink: (SecureBackupEnterRecoveryKeyEvent) -> Unit = {},
 ) = SecureBackupEnterRecoveryKeyState(
+    recoveryKey = TextFieldState(recoveryKey),
+    recoveryKeyInputTransformation = RecoveryKeyInputTransformation(RecoveryKeyTools()),
     recoveryKeyViewState = RecoveryKeyViewState(
         recoveryKeyUserStory = RecoveryKeyUserStory.Enter,
         formattedRecoveryKey = recoveryKey,

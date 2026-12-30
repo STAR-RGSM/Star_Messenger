@@ -15,7 +15,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import io.element.android.features.securebackup.impl.R
-import io.element.android.features.securebackup.impl.setup.views.aFormattedRecoveryKey
+import io.element.android.features.securebackup.impl.setup.views.A_FORMATTED_RECOVERY_KEY
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.tests.testutils.EnsureNeverCalled
 import io.element.android.tests.testutils.EventsRecorder
@@ -32,7 +32,7 @@ class SecureBackupSetupViewTest : RobolectricTest() {
         val recorder = EventsRecorder<SecureBackupSetupEvent>()
         setSecureBackupSetupView(
             aSecureBackupSetupState(
-                setupState = SetupState.Created(aFormattedRecoveryKey()),
+                setupState = SetupState.Created(A_FORMATTED_RECOVERY_KEY),
                 canSaveToPasswordManager = true,
                 eventSink = recorder,
             ),
@@ -45,7 +45,7 @@ class SecureBackupSetupViewTest : RobolectricTest() {
     @Test
     fun `password manager disabled - hides Save to password manager`() = runAndroidComposeUiTest {
         setSecureBackupSetupView(
-            aSecureBackupSetupState(setupState = SetupState.Created(aFormattedRecoveryKey()), canSaveToPasswordManager = false),
+            aSecureBackupSetupState(setupState = SetupState.Created(A_FORMATTED_RECOVERY_KEY), canSaveToPasswordManager = false),
         )
         onNodeWithText(activity!!.getString(R.string.screen_recovery_key_save_to_password_manager_action)).assertDoesNotExist()
     }
@@ -55,7 +55,7 @@ class SecureBackupSetupViewTest : RobolectricTest() {
     fun `tapping on Done once the key is saved - emits Finish`() = runAndroidComposeUiTest {
         val recorder = EventsRecorder<SecureBackupSetupEvent>()
         setSecureBackupSetupView(
-            aSecureBackupSetupState(setupState = SetupState.CreatedAndSaved(aFormattedRecoveryKey()), eventSink = recorder),
+            aSecureBackupSetupState(setupState = SetupState.CreatedAndSaved(A_FORMATTED_RECOVERY_KEY), eventSink = recorder),
         )
         clickOn(CommonStrings.action_done)
 
@@ -67,7 +67,7 @@ class SecureBackupSetupViewTest : RobolectricTest() {
         val recorder = EventsRecorder<SecureBackupSetupEvent>()
         setSecureBackupSetupView(
             aSecureBackupSetupState(
-                setupState = SetupState.Created(aFormattedRecoveryKey()),
+                setupState = SetupState.Created(A_FORMATTED_RECOVERY_KEY),
                 showSaveConfirmationDialog = true,
                 eventSink = recorder,
             ),
@@ -81,7 +81,7 @@ class SecureBackupSetupViewTest : RobolectricTest() {
     fun `when finished - calls onSuccess`() = runAndroidComposeUiTest {
         ensureCalledOnce { callback ->
             setSecureBackupSetupView(
-                aSecureBackupSetupState(setupState = SetupState.CreatedAndSaved(aFormattedRecoveryKey()), isFinished = true),
+                aSecureBackupSetupState(setupState = SetupState.CreatedAndSaved(A_FORMATTED_RECOVERY_KEY), isFinished = true),
                 onSuccess = callback,
             )
         }

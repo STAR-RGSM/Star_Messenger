@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -101,6 +102,7 @@ private fun SecureBackupSetupState.canGoBack(): Boolean {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun title(state: SecureBackupSetupState): String {
     return when (state.setupState) {
         SetupState.Init,
@@ -117,6 +119,7 @@ private fun title(state: SecureBackupSetupState): String {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun subtitle(state: SecureBackupSetupState): String {
     return when (state.setupState) {
         SetupState.Init,
@@ -154,7 +157,7 @@ private fun Content(
         modifier = Modifier.padding(top = 52.dp),
         state = state.recoveryKeyViewState,
         onClick = clickLambda,
-        onChange = null,
+        recoveryKey = null,
         onSubmit = null,
         toggleRecoveryKeyVisibility = {},
     )
@@ -187,7 +190,7 @@ private fun ColumnScope.Buttons(
                     context.startSharePlainTextIntent(
                         activityResultLauncher = null,
                         chooserTitle = chooserTitle,
-                        text = state.setupState.recoveryKey()!!,
+                        text = checkNotNull(state.setupState.recoveryKey()),
                     )
                     state.eventSink.invoke(SecureBackupSetupEvent.RecoveryKeyHasBeenSaved)
                 },
