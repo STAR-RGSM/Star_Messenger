@@ -19,6 +19,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
+import io.element.android.features.securebackup.impl.R
+import io.element.android.features.securebackup.impl.passwordmanager.PasswordManagerError
 import io.element.android.features.securebackup.impl.setup.views.aFormattedRecoveryKey
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.ui.strings.CommonStrings
@@ -65,6 +67,35 @@ class SecureBackupEnterRecoveryKeyViewTest : RobolectricTest() {
         clickOn(CommonStrings.action_continue)
 
         recorder.assertSingle(SecureBackupEnterRecoveryKeyEvent.Submit)
+    }
+
+    @Test
+    @Config(qualifiers = "h1024dp")
+    fun `tapping on Fill from password manager - emits the expected event`() = runAndroidComposeUiTest {
+        val recorder = EventsRecorder<SecureBackupEnterRecoveryKeyEvent>()
+        setSecureBackupEnterRecoveryKeyView(
+            aSecureBackupEnterRecoveryKeyState(recoveryKey = "", canFillFromPasswordManager = true, eventSink = recorder),
+        )
+        clickOn(R.string.screen_recovery_key_fill_from_password_manager_action)
+
+        recorder.assertSingle(SecureBackupEnterRecoveryKeyEvent.FillFromPasswordManager)
+    }
+
+    @Test
+    fun `password manager disabled - hides Fill from password manager`() = runAndroidComposeUiTest {
+        setSecureBackupEnterRecoveryKeyView(aSecureBackupEnterRecoveryKeyState(canFillFromPasswordManager = false))
+        onNodeWithText(activity!!.getString(R.string.screen_recovery_key_fill_from_password_manager_action)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `dismissing the password manager error - emits the expected event`() = runAndroidComposeUiTest {
+        val recorder = EventsRecorder<SecureBackupEnterRecoveryKeyEvent>()
+        setSecureBackupEnterRecoveryKeyView(
+            aSecureBackupEnterRecoveryKeyState(passwordManagerError = PasswordManagerError.CredentialForAnotherAccount, eventSink = recorder),
+        )
+        clickOn(CommonStrings.action_ok)
+
+        recorder.assertSingle(SecureBackupEnterRecoveryKeyEvent.ClearDialog)
     }
 
     @Test

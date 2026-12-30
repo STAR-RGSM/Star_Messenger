@@ -11,4 +11,6 @@ sealed interface SecureBackupCheckKeyEvent {
     data class OnRecoveryKeyChange(val recoveryKey: String) : SecureBackupCheckKeyEvent
     data class ChangeRecoveryKeyFieldContentsVisibility(val visible: Boolean) : SecureBackupCheckKeyEvent
     data object Submit : SecureBackupCheckKeyEvent
+    data object FillFromPasswordManager : SecureBackupCheckKeyEvent
+    data object DismissPasswordManagerError : SecureBackupCheckKeyEvent
 }

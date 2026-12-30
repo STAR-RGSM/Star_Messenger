@@ -34,6 +34,7 @@ class FakeEnterpriseService(
     private val getNoisyNotificationChannelIdResult: (SessionId?) -> String? = { lambdaError() },
     private val tweakMasUrlResult: (String, ClientUrlContentFetcher) -> String = { _, _ -> lambdaError() },
     private val isElementProEnforcedResult: (String) -> Boolean = { lambdaError() },
+    private val isRecoveryKeyPasswordManagerAllowedResult: () -> Boolean = { lambdaError() },
 ) : EnterpriseService {
     private val brandColorState = MutableStateFlow(initialBrandColor)
     private val semanticColorsState = MutableStateFlow(initialSemanticColors)
@@ -89,5 +90,9 @@ class FakeEnterpriseService(
 
     override fun getNoisyNotificationChannelId(sessionId: SessionId): String? {
         return getNoisyNotificationChannelIdResult(sessionId)
+    }
+
+    override fun isRecoveryKeyPasswordManagerAllowed(): Boolean {
+        return isRecoveryKeyPasswordManagerAllowedResult()
     }
 }

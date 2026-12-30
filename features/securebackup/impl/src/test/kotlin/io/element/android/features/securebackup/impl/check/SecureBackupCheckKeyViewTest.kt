@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import io.element.android.features.securebackup.impl.R
+import io.element.android.features.securebackup.impl.passwordmanager.PasswordManagerError
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.tests.testutils.EnsureNeverCalled
 import io.element.android.tests.testutils.EventsRecorder
@@ -81,6 +82,29 @@ class SecureBackupCheckKeyViewTest : RobolectricTest() {
             pressBackKey()
             clickOn(CommonStrings.action_done)
         }
+    }
+
+    @Test
+    @Config(qualifiers = "h1024dp")
+    fun `tapping on Fill from password manager - emits the expected event`() = runAndroidComposeUiTest {
+        val recorder = EventsRecorder<SecureBackupCheckKeyEvent>()
+        setSecureBackupCheckKeyView(aSecureBackupCheckKeyState(canFillFromPasswordManager = true, eventSink = recorder))
+        clickOn(R.string.screen_recovery_key_fill_from_password_manager_action)
+        recorder.assertSingle(SecureBackupCheckKeyEvent.FillFromPasswordManager)
+    }
+
+    @Test
+    fun `password manager disabled - hides Fill from password manager`() = runAndroidComposeUiTest {
+        setSecureBackupCheckKeyView(aSecureBackupCheckKeyState(canFillFromPasswordManager = false))
+        assertNoNodeWithText(R.string.screen_recovery_key_fill_from_password_manager_action)
+    }
+
+    @Test
+    fun `dismissing the password manager error - emits the expected event`() = runAndroidComposeUiTest {
+        val recorder = EventsRecorder<SecureBackupCheckKeyEvent>()
+        setSecureBackupCheckKeyView(aSecureBackupCheckKeyState(passwordManagerError = PasswordManagerError.NotFound, eventSink = recorder))
+        clickOn(CommonStrings.action_ok)
+        recorder.assertSingle(SecureBackupCheckKeyEvent.DismissPasswordManagerError)
     }
 
     private fun AndroidComposeUiTest<ComponentActivity>.setSecureBackupCheckKeyView(

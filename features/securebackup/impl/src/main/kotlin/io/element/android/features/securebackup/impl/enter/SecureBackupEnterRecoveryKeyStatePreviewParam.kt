@@ -9,6 +9,7 @@
 package io.element.android.features.securebackup.impl.enter
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import io.element.android.features.securebackup.impl.passwordmanager.PasswordManagerError
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyUserStory
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyViewState
 import io.element.android.features.securebackup.impl.setup.views.aFormattedRecoveryKey
@@ -22,6 +23,10 @@ open class SecureBackupEnterRecoveryKeyStatePreviewParam : PreviewParameterProvi
             aSecureBackupEnterRecoveryKeyState(submitAction = AsyncAction.Loading),
             aSecureBackupEnterRecoveryKeyState(submitAction = AsyncAction.Failure(Exception("A Failure"))),
             aSecureBackupEnterRecoveryKeyState(displayTextFieldContents = false),
+            aSecureBackupEnterRecoveryKeyState(recoveryKey = "", canFillFromPasswordManager = true),
+            aSecureBackupEnterRecoveryKeyState(canFillFromPasswordManager = true, passwordManagerError = PasswordManagerError.CredentialForAnotherAccount),
+            aSecureBackupEnterRecoveryKeyState(canFillFromPasswordManager = true, passwordManagerError = PasswordManagerError.Unknown),
+            aSecureBackupEnterRecoveryKeyState(recoveryKey = "", canFillFromPasswordManager = true, passwordManagerError = PasswordManagerError.NotFound),
         )
 }
 
@@ -30,6 +35,8 @@ fun aSecureBackupEnterRecoveryKeyState(
     isSubmitEnabled: Boolean = recoveryKey.isNotEmpty(),
     displayTextFieldContents: Boolean = true,
     submitAction: AsyncAction<Unit> = AsyncAction.Uninitialized,
+    canFillFromPasswordManager: Boolean = false,
+    passwordManagerError: PasswordManagerError? = null,
     eventSink: (SecureBackupEnterRecoveryKeyEvent) -> Unit = {},
 ) = SecureBackupEnterRecoveryKeyState(
     recoveryKeyViewState = RecoveryKeyViewState(
@@ -40,5 +47,7 @@ fun aSecureBackupEnterRecoveryKeyState(
     ),
     isSubmitEnabled = isSubmitEnabled,
     submitAction = submitAction,
+    canFillFromPasswordManager = canFillFromPasswordManager,
+    passwordManagerError = passwordManagerError,
     eventSink = eventSink,
 )

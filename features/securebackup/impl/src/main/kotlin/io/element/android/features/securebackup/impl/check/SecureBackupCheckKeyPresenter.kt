@@ -9,6 +9,7 @@ package io.element.android.features.securebackup.impl.check
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +17,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metro.Inject
+import io.element.android.features.securebackup.impl.passwordmanager.PasswordManagerError
+import io.element.android.features.securebackup.impl.passwordmanager.RecoveryKeyPasswordManager
+import io.element.android.features.securebackup.impl.passwordmanager.toPasswordManagerError
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyUserStory
 import io.element.android.features.securebackup.impl.setup.views.RecoveryKeyViewState
 import io.element.android.features.securebackup.impl.tools.RecoveryKeyTools
@@ -30,13 +34,27 @@ import kotlinx.coroutines.launch
 class SecureBackupCheckKeyPresenter(
     private val encryptionService: EncryptionService,
     private val recoveryKeyTools: RecoveryKeyTools,
+    private val passwordManager: RecoveryKeyPasswordManager,
 ) : Presenter<SecureBackupCheckKeyState> {
     @Composable
     override fun present(): SecureBackupCheckKeyState {
+        val isPasswordManagerEnabled by passwordManager.isEnabled.collectAsState()
         val coroutineScope = rememberCoroutineScope()
         var displayRecoveryKeyFieldContents by rememberSaveable { mutableStateOf(false) }
         var recoveryKey by rememberSaveable { mutableStateOf("") }
         val submitAction: MutableState<AsyncAction<Unit>> = remember { mutableStateOf(AsyncAction.Uninitialized) }
+        var passwordManagerError by remember { mutableStateOf<PasswordManagerError?>(null) }
+        val passwordManagerClient = passwordManager.rememberClient()
+
+        fun fillFromPasswordManager() = coroutineScope.launch {
+            passwordManagerClient.fetchRecoveryKey().fold(
+                onSuccess = { key ->
+                    recoveryKey = key.withoutSpacesIfValid()
+                    checkKey(key, submitAction)
+                },
+                onFailure = { passwordManagerError = it.toPasswordManagerError() },
+            )
+        }
 
         fun handleEvent(event: SecureBackupCheckKeyEvent) {
             when (event) {
@@ -45,9 +63,8 @@ class SecureBackupCheckKeyPresenter(
                     if (submitAction.value.isFailure()) {
                         submitAction.value = AsyncAction.Uninitialized
                     }
-                    recoveryKey = if (recoveryKey.isEmpty() && recoveryKeyTools.isRecoveryKeyFormatValid(event.recoveryKey)) {
-                        // A recovery key has been entered, remove the spaces for a better rendering
-                        event.recoveryKey.replace("\\s+".toRegex(), "")
+                    recoveryKey = if (recoveryKey.isEmpty()) {
+                        event.recoveryKey.withoutSpacesIfValid()
                     } else {
                         // Keep the recovery key as entered by the user. May contain spaces.
                         event.recoveryKey
@@ -56,6 +73,8 @@ class SecureBackupCheckKeyPresenter(
                 is SecureBackupCheckKeyEvent.ChangeRecoveryKeyFieldContentsVisibility -> {
                     displayRecoveryKeyFieldContents = event.visible
                 }
+                SecureBackupCheckKeyEvent.FillFromPasswordManager -> fillFromPasswordManager()
+                SecureBackupCheckKeyEvent.DismissPasswordManagerError -> passwordManagerError = null
                 SecureBackupCheckKeyEvent.Submit -> {
                     // No need to remove the spaces, the SDK will do it.
                     coroutineScope.checkRecoveryKey(recoveryKey, submitAction)
@@ -73,6 +92,8 @@ class SecureBackupCheckKeyPresenter(
             isSubmitEnabled = recoveryKey.isNotEmpty() && submitAction.value.isUninitialized(),
             isKeyIncorrect = submitAction.value.isFailure(),
             isCompleted = submitAction.value.isSuccess(),
+            canFillFromPasswordManager = isPasswordManagerEnabled,
+            passwordManagerError = passwordManagerError,
             eventSink = ::handleEvent,
         )
     }
@@ -82,8 +103,17 @@ class SecureBackupCheckKeyPresenter(
         recoveryKey: String,
         action: MutableState<AsyncAction<Unit>>,
     ) = launch {
+        checkKey(recoveryKey, action)
+    }
+
+    private suspend fun checkKey(recoveryKey: String, action: MutableState<AsyncAction<Unit>>) {
         suspend {
             encryptionService.recover(recoveryKey).getOrThrow()
         }.runCatchingUpdatingState(action)
+    }
+
+    // A whole recovery key has been entered, remove the spaces for a better rendering.
+    private fun String.withoutSpacesIfValid(): String {
+        return if (recoveryKeyTools.isRecoveryKeyFormatValid(this)) replace("\\s+".toRegex(), "") else this
     }
 }

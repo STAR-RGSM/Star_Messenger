@@ -75,6 +75,8 @@ class DefaultEnterpriseService(
     }
 
     override fun getNoisyNotificationChannelId(sessionId: SessionId): String? = null
+
+    override fun isRecoveryKeyPasswordManagerAllowed(): Boolean = true
 }
 
 /**
