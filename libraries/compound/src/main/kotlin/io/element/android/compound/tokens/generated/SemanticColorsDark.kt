@@ -23,11 +23,11 @@ import io.element.android.compound.tokens.generated.internal.DarkColorTokens
  */
 @OptIn(CoreColorToken::class)
 val compoundColorsDark = SemanticColors(
-    bgAccentHovered = DarkColorTokens.colorGreen1000,
-    bgAccentPressed = DarkColorTokens.colorGreen1100,
-    bgAccentRest = DarkColorTokens.colorGreen900,
-    bgAccentSelected = DarkColorTokens.colorAlphaGreen300,
-    bgAccentSubtle = DarkColorTokens.colorGreen200,
+    bgAccentHovered = Color(0xFFFFD54F),
+    bgAccentPressed = Color(0xFFFFB300),
+    bgAccentRest = Color(0xFFFFC107),
+    bgAccentSelected = Color(0x33FFC107),
+    bgAccentSubtle = Color(0x1AFFC107),
     bgActionPrimaryDisabled = DarkColorTokens.colorGray700,
     bgActionPrimaryHovered = DarkColorTokens.colorGray1200,
     bgActionPrimaryPressed = DarkColorTokens.colorGray1100,
@@ -38,7 +38,7 @@ val compoundColorsDark = SemanticColors(
     bgActionTertiaryHovered = DarkColorTokens.colorGray300,
     bgActionTertiaryRest = DarkColorTokens.colorThemeBg,
     bgActionTertiarySelected = DarkColorTokens.colorGray400,
-    bgBadgeAccent = DarkColorTokens.colorGreen400,
+    bgBadgeAccent = Color(0xFFFFC107),
     bgBadgeCritical = DarkColorTokens.colorRed300,
     bgBadgeDefault = DarkColorTokens.colorThemeBg,
     bgBadgeInfo = DarkColorTokens.colorBlue400,
